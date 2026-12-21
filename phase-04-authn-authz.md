@@ -1,0 +1,86 @@
+# Phase 4 — Authentication and Authorization
+
+**Objective:** Verify admins can access only what their roles permit — tested server-side, at both the TLS layer and the EJBCA role layer.
+
+**Status:** Not started
+**Prerequisites:** All QA admin certs from Phase 1 (R7), including `QA_NoRole` and `QA_Untrusted`.
+
+**Tests:** AUTH-001 – AUTH-011, SEC-001 – SEC-004
+
+---
+
+## Two layers
+
+| Layer | What it checks | Rejection looks like |
+|---|---|---|
+| **nginx** (sidecar) | Does the client cert chain to a CA in `ejbcahost-CA.pem`? Is a cert presented at all? | TLS handshake failure or nginx 400 ("No required SSL certificate was sent" / "certificate verify failed") |
+| **EJBCA** | Does the cert match a role member? Does the role allow this operation? | EJBCA "not authorized" page or REST 401/403 with an error body |
+
+**Authentication** = proving which cert you are. **Authorization** = what that cert may do. Record the expected and actual layer for each negative test (R11) — it's a clean way to show the distinction in interviews.
+
+Check the nginx config inside the sidecar to know whether client certs are `on` or `optional`:
+
+```bat
+kubectl exec ejbca-0 -c ejbca-nginx -- cat /etc/nginx/conf.d/default.conf
+```
+
+(Path may differ — look for `ssl_verify_client`.) This determines whether AUTH-002 and AUTH-009 are rejected by nginx or passed through to EJBCA.
+
+---
+
+## Key principle
+
+Don't rely on hidden buttons. For each denied action, send the real request (REST call, or form POST captured from an authorized session) with the lower-privilege cert and assert the server refuses it.
+
+---
+
+## Role permission matrix (fill in from EJBCA config)
+
+| Operation | QA_Admin | QA_RA_Admin | QA_Auditor | QA_NoRole |
+|---|---|---|---|---|
+| View CA configuration | | | | |
+| Edit certificate profiles | | | | |
+| Add / edit end entities | | | | |
+| Revoke certificates | | | | |
+| View audit log | | | | |
+| REST enroll | | | | |
+| REST revoke | | | | |
+
+This matrix is the oracle for AUTH-004 – AUTH-008.
+
+---
+
+## Notes per test
+
+- **AUTH-005 (revoked admin cert):** issue a throwaway admin cert (e.g., `QA_Revoked`), map it to a role, confirm it works, revoke it, retry. nginx doesn't check revocation unless configured with a CRL, so expect EJBCA to be the layer that rejects — confirm and record.
+- **AUTH-010 (expired admin cert):** needs a short-validity profile on ManagementCA or validity override. Optional if hard to produce.
+- **AUTH-011:** with client-cert auth, the browser re-authenticates automatically with the cert. The test is whether the *old session cookie* is invalidated after logout — capture it, log out, replay it from a context with a different cert or via an API request.
+
+## Web security checks (own instance only)
+
+- **SEC-001:** inspect `Set-Cookie` for the session cookie (dev tools or Playwright `context.cookies()`).
+- **SEC-002:** inspect response headers on Admin Web pages.
+- **SEC-003:** create an end entity whose CN contains `<b>qa</b>`; view it in Admin and RA Web; confirm it renders as literal text. Keep payloads harmless.
+- **SEC-004:** capture a state-changing form POST, replay without/with a wrong CSRF token (if the form has one); expect rejection.
+
+Report findings factually; this is functional security testing, not a penetration test.
+
+---
+
+## Playwright
+
+One browser/API context per identity, each with `clientCertificates` (`pfxPath`, `passphrase` from env) and the origin from R1. See Phase 9 for the fixture pattern. `QA_Untrusted` tests may surface as a request error rather than an HTTP status — assert on the thrown error.
+
+---
+
+## Exit criteria
+
+- Permission matrix documented.
+- Positive and negative tests run; layer recorded for each negative.
+- At least AUTH-004 and AUTH-006 automated as server-side checks.
+
+## Results log
+
+| Date | ID | Result | Layer observed | Evidence | Notes |
+|---|---|---|---|---|---|
+| | | | | | |
