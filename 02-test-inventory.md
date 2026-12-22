@@ -40,14 +40,14 @@ Single list of every test. Update Status, Automated, and Evidence after each ses
 | ID | Scenario | Expected | Oracle | Layer | Status | Automated | Evidence | Tags |
 |---|---|---|---|---|---|---|---|---|
 | AUTH-001 | Admin Web with valid, role-mapped admin cert | Access granted; audit shows correct CN | Config | — | Not Run | No | | @smoke |
-| AUTH-002 | Admin Web with no client cert | Denied | Config | nginx or EJBCA (record which) | Not Run | No | | |
-| AUTH-003 | Admin Web with cert from untrusted CA | TLS handshake rejected | Config | nginx | Not Run | No | | |
+| AUTH-002 | Admin Web with no client cert | Denied | Config | EJBCA (expected; nginx is `optional_no_ca`) | Not Run | No | | |
+| AUTH-003 | Admin Web with cert from untrusted CA | Denied | Config | EJBCA (expected; nginx is `optional_no_ca`) | Not Run | No | | |
 | AUTH-004 | Trusted cert with no role (`QA_NoRole`) | Authenticated but denied | Config | EJBCA | Not Run | No | | |
 | AUTH-005 | Revoked admin cert | Denied (record which layer rejects) | Docs | Record | Not Run | No | | @destructive |
 | AUTH-006 | Auditor attempts revocation via REST | Denied | Config | EJBCA | Not Run | No | | @smoke |
 | AUTH-007 | RA Admin attempts CA administration | Denied | Config | EJBCA | Not Run | No | | |
 | AUTH-008 | Auditor attempts to edit an end entity (server-side request) | Denied | Config | EJBCA | Not Run | No | | |
-| AUTH-009 | REST call with no client cert | Denied | Config | nginx or EJBCA | Not Run | No | | |
+| AUTH-009 | REST call with no client cert | Denied | Config | EJBCA (expected; nginx is `optional_no_ca`) | Not Run | No | | |
 | AUTH-010 | Expired admin cert | Denied | RFC5280 | Record | Not Run | No | | |
 | AUTH-011 | Reuse session cookie after logout | Old session not accepted | Policy | EJBCA | Not Run | No | | |
 | SEC-001 | Session cookie flags | `Secure`, `HttpOnly`, `SameSite` set | Policy (ASVS) | — | Not Run | No | | |
