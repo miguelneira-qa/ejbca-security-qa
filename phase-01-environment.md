@@ -20,8 +20,8 @@
 
 Readiness items from `01-lab-environment.md`:
 
-- [ ] R1 — Server cert hostname / final base URL
-- [ ] R2 — Node trusts the server cert
+- [x] R1 — Server cert hostname / final base URL (`https://localhost:8443`)
+- [x] R2 — Node trusts the server cert (permanent `setx` still to do)
 - [ ] R3 — REST Certificate Management enabled and recorded
 - [ ] R4 — Node and Playwright versions recorded
 - [ ] R5 — Image pinned to 9.9.0
@@ -69,4 +69,8 @@ Store all `.p12` files and passphrases outside the repo; record locations (not p
 | Date | Item | Result / notes |
 |---|---|---|
 | 2026-12-19/20 | Initial build | Done — see setup log |
+| 2026-12-21 | R1 — Server cert hostname | Pass. SHA-256 fingerprint of the cert served on `localhost:8443` matches `server.pem`; SAN = `DNS:localhost, DNS:ejbcahost`. Final base URL `https://localhost:8443`. Trust not yet tested (R2). |
+| 2026-12-21 | R2 — Node trust | Pass. Negative: no `NODE_EXTRA_CA_CERTS` → `DEPTH_ZERO_SELF_SIGNED_CERT`. Positive: set to `server.pem` → TLS OK, HTTP 404 on `/ejbca/`, no client cert sent. |
+| 2026-12-21 | Observation to verify | The 404 without a client cert suggests nginx may not require one (`ssl_verify_client optional` rather than `on`). Check the live nginx config; affects R11 and Phase 4. |
+| 2026-12-21 | R4 — Versions (partial) | Node v24.13.0. Playwright version still to record. |
 | | | |
