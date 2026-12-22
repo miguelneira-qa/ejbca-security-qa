@@ -12,7 +12,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 |---|---|---|
 | EJBCA edition / version | Enterprise 9.9.0 | Confirmed |
 | Helm chart | `ejbca-helm-9.9.0.tgz` | Confirmed |
-| Image | `keyfactor.jfrog.io/dev-oci/ejbca-ee:latest` (amd64) | **Pin to 9.9.0 — see R5** |
+| Image | `keyfactor.jfrog.io/dev-oci/ejbca-ee:9.9.0` (amd64), image ID `sha256:6afbb62550b5…` | Pinned 2026-12-21 (R5) |
 | Platform | Windows, Podman machine (rootful), kind cluster `ejbca` | Confirmed |
 | Database | MariaDB (Bitnami chart), release `mariadb`, PVC `data-mariadb-0` | Confirmed; survives pod restarts, **not** `kind delete` |
 | Audit to DB | `LOG_AUDIT_TO_DB: true` | Confirmed |
@@ -58,8 +58,8 @@ Items R1–R6 block Phase 2 onward. The rest are completed in the phase noted.
 - [x] **R2 — Node trusts the server cert.** Done 2026-12-21, tested with Node rather than curl. Without `NODE_EXTRA_CA_CERTS`: `DEPTH_ZERO_SELF_SIGNED_CERT`. With it set to `server.pem`: TLS succeeds with verification on. Set permanently for the Windows user with `setx`; new Command Prompt windows pick it up.
 - [x] **R3 — REST Certificate Management.** Done 2026-12-21. Enabled under System Configuration → System Configuration → Protocol Configuration tab. `GET /v1/certificate/status` returns 200 and EJBCA 9.9.0 Enterprise, with no client cert. Don't test with Node `fetch()`: it adds `Sec-Fetch-Mode` and triggers the browser protection. Use `https.get`.
 - [x] **R4 — Versions.** Done 2026-12-21: Node v24.13.0, Playwright 1.66.1. Run `npx playwright` from the `ejbca-security-qa` folder.
-- [ ] **R5 — Pin the image.** Tag the loaded image as `9.9.0` (or record its digest) and update `values.yaml`. See *Pinning the image* below.
-- [ ] **R6 — Backups.** `superadmin.p12` + password and CA token authentication code stored outside the cluster; MariaDB dump taken. See *Backup and restore*.
+- [x] **R5 — Pin the image.** Done 2026-12-21. Tagged `9.9.0` in Podman and the kind node, `values.yaml` updated, `helm upgrade` applied; pod spec shows `ejbca-ee:9.9.0`. See *Pinning the image* below.
+- [x] **R6 — Backups.** Done 2026-12-21. MariaDB dump and `superadmin.p12` in `PKI\ejbca-backups`, copied to another drive; `.p12` password and CA token code in a password manager. Restore not yet tested. See *Backup and restore*.
 - [ ] **R7 — QA admin certs issued and mapped to roles** (Phase 1 creates, Phase 4 tests).
 - [ ] **R8 — `QA_Test_CA` created** (Phase 2).
 - [ ] **R9 — SuperAdmin excluded from automation** (Phase 9).
@@ -94,8 +94,10 @@ Run from the `ejbca training` folder.
 Run in **Command Prompt** (not PowerShell 5) so the dump isn't written as UTF-16. The Bitnami image may provide `mariadb-dump` or `mysqldump`; use whichever exists.
 
 ```bat
-kubectl exec mariadb-0 -- mariadb-dump -u root -p<root-password> ejbca > ejbca-backup-YYYYMMDD.sql
+kubectl exec mariadb-0 -- bash -c "MYSQL_PWD=${MARIADB_ROOT_PASSWORD:-$(cat $MARIADB_ROOT_PASSWORD_FILE)} mariadb-dump -u root --single-transaction ejbca" > ejbca-backup-YYYYMMDD.sql
 ```
+
+Confirmed working 2026-12-21; reads the password inside the container, so it stays out of command history. Run it from `PKI\ejbca-backups`. The file should end with "Dump completed".
 
 Restore (into the running MariaDB):
 
@@ -114,7 +116,14 @@ podman tag keyfactor.jfrog.io/dev-oci/ejbca-ee:latest keyfactor.jfrog.io/dev-oci
 podman image inspect keyfactor.jfrog.io/dev-oci/ejbca-ee:9.9.0 --format "{{.Digest}}"
 ```
 
-Then set `image.tag: "9.9.0"` in `values.yaml`. If kind can't see the new tag, save it and load the archive (kind with Podman may need `KIND_EXPERIMENTAL_PROVIDER=podman`):
+If the image is already loaded in the kind node, tag it there too (used 2026-12-21, no save/load needed):
+
+```bat
+podman exec ejbca-control-plane ctr -n k8s.io images tag keyfactor.jfrog.io/dev-oci/ejbca-ee:latest keyfactor.jfrog.io/dev-oci/ejbca-ee:9.9.0
+podman exec ejbca-control-plane crictl images --no-trunc | findstr /i "IMAGE ejbca-ee"
+```
+
+Then set `image.tag: "9.9.0"` in `values.yaml` and run the `helm upgrade` with both `-f` files. After a cluster rebuild, save the image and load the archive instead (kind with Podman may need `KIND_EXPERIMENTAL_PROVIDER=podman`):
 
 ```bat
 podman save -o ejbca-ee-9.9.0.tar keyfactor.jfrog.io/dev-oci/ejbca-ee:9.9.0

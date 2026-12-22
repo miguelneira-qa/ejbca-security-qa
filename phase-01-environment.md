@@ -24,8 +24,8 @@ Readiness items from `01-lab-environment.md`:
 - [x] R2 — Node trusts the server cert (set permanently with `setx`)
 - [x] R3 — REST Certificate Management enabled and recorded
 - [x] R4 — Node and Playwright versions recorded
-- [ ] R5 — Image pinned to 9.9.0
-- [ ] R6 — Backups (`superadmin.p12`, CA token code, MariaDB dump)
+- [x] R5 — Image pinned to 9.9.0
+- [x] R6 — Backups (`superadmin.p12`, CA token code, MariaDB dump)
 - [ ] R7 — QA admin certs issued and mapped to roles (below)
 
 ---
@@ -75,5 +75,9 @@ Store all `.p12` files and passphrases outside the repo; record locations (not p
 | 2026-12-21 | R4 — Versions | Done. Node v24.13.0; Playwright 1.66.1 installed in new project folder `ejbca-security-qa`, separate from the folder holding private keys. `NODE_EXTRA_CA_CERTS` confirmed permanent. |
 | 2026-12-21 | R3 — REST API | Pass. REST Certificate Management was Disabled originally; enabled it. Status endpoint now returns 200, `EJBCA 9.9.0 Enterprise`. |
 | 2026-12-21 | R3 — Misleading 403 | With REST enabled, Node `fetch()` still got 403 "This service has been disabled", even after a pod restart. Cause isolated with three requests: plain → 200; with `Sec-Fetch-Mode: cors` → 403; with that plus `X-Keyfactor-Requested-With` → 200. It is EJBCA's browser (CSRF) protection, not the protocol setting. |
+| 2026-12-21 | R5 — Image pin | Podman and kind node hold the same image (ID `sha256:6afbb62550b5…`, amd64). Tagged `9.9.0` inside the node with `ctr -n k8s.io images tag`, so no save/load needed. After the R6 dump, updated `values.yaml` and ran `helm upgrade`; pod spec confirms `ejbca-ee:9.9.0`. Done. |
+| 2026-12-21 | R6 — Backups | MariaDB dump taken: `ejbca-backup-20261221.sql` (260,173 bytes) in `PKI\ejbca-backups`. Contains `CAData` and `CryptoTokenData`, ends with "Dump completed". Restore not tested. `superadmin.p12` copied to the same folder and opened with its password. Both secrets stored in a password manager; backup folder copied to another drive. Done. |
+| 2026-12-21 | Health check after R5/R6 work | Status endpoint 200; SuperAdmin login works; ManagementCA listed with CA Service OK. |
+| 2026-12-21 | Observation — ManagementCA CRL | Admin Web home page shows a CRL Status warning for ManagementCA. Likely an expired CRL with no automatic renewal; cause not verified. Follow up in Phase 6. |
 | 2026-12-21 | Follow-up before first GitHub push | Playwright setup added a GitHub Actions workflow. Delete it or make it manual-only; GitHub's runners can't reach the local lab. |
 | | | |

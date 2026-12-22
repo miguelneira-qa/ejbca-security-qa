@@ -30,7 +30,7 @@
 
 | Phase | File | Status |
 |---|---|---|
-| 1 — Environment & readiness | `phase-01-environment.md` | In progress (setup done; readiness items open) |
+| 1 — Environment & readiness | `phase-01-environment.md` | In progress (R1–R6 done; R7 QA admin certs open) |
 | 2 — Profiles, test CA, end entities | `phase-02-profiles.md` | Not started |
 | 3 — Enrollment & lifecycle | `phase-03-enrollment-lifecycle.md` | Not started |
 | 4 — Authentication & authorization | `phase-04-authn-authz.md` | Not started |
