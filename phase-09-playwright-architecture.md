@@ -43,7 +43,7 @@ ejbca-security-qa/
 
 ```ini
 # .env.example — no real values
-EJBCA_BASE_URL=https://ejbcahost:8443
+EJBCA_BASE_URL=https://localhost:8443
 NODE_EXTRA_CA_CERTS=./certs/server-ca.pem
 QA_ADMIN_P12=./certs/qa-admin.p12
 QA_ADMIN_PASS=
