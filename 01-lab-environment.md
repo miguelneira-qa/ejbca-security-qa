@@ -16,7 +16,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | Platform | Windows, Podman machine (rootful), kind cluster `ejbca` | Confirmed |
 | Database | MariaDB (Bitnami chart), release `mariadb`, PVC `data-mariadb-0` | Confirmed; survives pod restarts, **not** `kind delete` |
 | Audit to DB | `LOG_AUDIT_TO_DB: true` | Confirmed |
-| Admin Web URL | `https://localhost:8443/ejbca/adminweb/` | **Final base URL depends on R1** |
+| Admin Web URL | `https://localhost:8443/ejbca/adminweb/` | Confirmed (R1) |
 | RA Web URL | `https://localhost:8443/ejbca/ra/` | Confirmed |
 | Access path | localhost:8443 → kind node 30443 → `ejbca-nodeport` → nginx sidecar → EJBCA | Confirmed |
 | nginx host name | `ejbcahost` | Confirmed |
@@ -27,9 +27,11 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | REST Certificate Management enabled? | | To confirm (R3) |
 | REST API base | `https://<base>/ejbca/ejbca-rest-api/v1/` (expected) | To confirm (R3) |
 | OCSP URL | `https://<base>/ejbca/publicweb/status/ocsp` (expected) | To confirm in Phase 6 |
-| Node.js version | | To record (R4) |
+| Server cert trust | Self-signed (`CN=localhost`), valid 2026-12-20 to 2029-03-24; Node trusts it via `NODE_EXTRA_CA_CERTS` = path to `server.pem` | Confirmed 2026-12-21 (R2) |
+| Node.js version | v24.13.0 | Confirmed 2026-12-21 (R4) |
 | Playwright version | | To record (R4) — needs ≥ 1.46 |
-| Final base URL for all tools | | To decide (R1) |
+| Server cert SAN | `DNS:localhost`, `DNS:ejbcahost` | Confirmed 2026-12-21 (live cert matches `server.pem`) |
+| Final base URL for all tools | `https://localhost:8443` | Confirmed 2026-12-21 (R1) |
 
 ### Test admin identities
 
@@ -50,8 +52,8 @@ Confirm actual permissions in EJBCA role configuration — role names don't impl
 
 Items R1–R6 block Phase 2 onward. The rest are completed in the phase noted.
 
-- [ ] **R1 — Server cert hostname.** Run `openssl x509 -in server.pem -noout -ext subjectAltName`. If `localhost` isn't listed, either add `127.0.0.1 ejbcahost` to `C:\Windows\System32\drivers\etc\hosts` and use `https://ejbcahost:8443`, or reissue the server cert with `localhost` in the SAN. Record the final base URL above; it is also the Playwright `clientCertificates` origin.
-- [ ] **R2 — Node trusts the server cert.** Set `NODE_EXTRA_CA_CERTS` to the cert that signed `server.pem` (or `server.pem` if self-signed). Confirm with `curl --cacert <file> https://<base>/ejbca/` that TLS succeeds without disabling verification.
+- [x] **R1 — Server cert hostname.** Done 2026-12-21. The live cert's SAN lists `localhost` and `ejbcahost`, so no hosts entry or reissue is needed. Final base URL and Playwright `clientCertificates` origin: `https://localhost:8443`. Recheck with `openssl x509 -in server.pem -noout -ext subjectAltName` if the server cert is ever replaced.
+- [x] **R2 — Node trusts the server cert.** Done 2026-12-21, tested with Node rather than curl. Without `NODE_EXTRA_CA_CERTS`: `DEPTH_ZERO_SELF_SIGNED_CERT`. With it set to `server.pem`: TLS succeeds with verification on. Follow-up: set the variable permanently with `setx` (so far set for one Command Prompt session only).
 - [ ] **R3 — REST Certificate Management.** Check System Configuration → Protocol Configuration; enable if needed; record result.
 - [ ] **R4 — Versions.** Record `node -v` and `npx playwright --version`.
 - [ ] **R5 — Pin the image.** Tag the loaded image as `9.9.0` (or record its digest) and update `values.yaml`. See *Pinning the image* below.
