@@ -1,136 +1,77 @@
-# Lab Environment
+# Phase 1 — Environment and Readiness
 
-Living reference for the actual lab. Update it whenever something changes. Full build history and troubleshooting are in `EJBCA-kind-lab-setup.md`.
+**Objective:** A safe, repeatable lab with everything automation depends on: a stable base URL, TLS trust, REST access, backups, and test admin identities.
 
-> Contains machine-specific paths. Sanitize before using anything from this file in a portfolio.
+**Status:** In progress — cluster, database, ManagementCA, SuperAdmin login, and public-access removal are done (see `EJBCA-kind-lab-setup.md`).
 
 ---
 
-## Actual values
+## Done
 
-| Item | Value | Status |
+- [x] EJBCA Enterprise 9.9.0 running on kind (Podman, Windows)
+- [x] MariaDB persistence
+- [x] ManagementCA created (Create a New CA wizard)
+- [x] SuperAdmin client-cert login working; nginx requests client certs but doesn't enforce them (`optional_no_ca`)
+- [x] Public access removed after audit-log confirmation
+- [x] Fixed URL via kind port mapping + NodePort service
+- [x] Setup documented
+
+## Remaining
+
+Readiness items from `01-lab-environment.md`:
+
+- [x] R1 — Server cert hostname / final base URL (`https://localhost:8443`)
+- [x] R2 — Node trusts the server cert (set permanently with `setx`)
+- [ ] R3 — REST Certificate Management enabled and recorded
+- [x] R4 — Node and Playwright versions recorded
+- [ ] R5 — Image pinned to 9.9.0
+- [ ] R6 — Backups (`superadmin.p12`, CA token code, MariaDB dump)
+- [ ] R7 — QA admin certs issued and mapped to roles (below)
+
+---
+
+## How-to: QA admin certificates (R7)
+
+Admins in EJBCA are certificates matched to roles. For each QA identity:
+
+1. **RA Web or Admin Web → Add End Entity**: username = CN (e.g., `QA_Auditor`), CA = ManagementCA, token = P12, RSA 2048, an enrollment code.
+2. Enroll and download the `.p12` **once** (a second click reuses the code — see setup log 6.9).
+3. **Roles and Access Rules**: create or pick a role, add a **member** matching on `X509: CN, Common name` = `QA_Auditor` with CA = ManagementCA.
+4. Set access rules for the role (e.g., Auditor template for `QA_Auditor`).
+5. Verify manually: import the `.p12` into a separate browser profile, log in, and confirm the audit log shows the right CN.
+
+Repeat for `QA_Admin`, `QA_RA_Admin`, and `QA_NoRole` (no role membership at all).
+
+For `QA_Untrusted`, create a throwaway CA with OpenSSL — it must **not** be in `ejbcahost-CA.pem`:
+
+```bash
+openssl req -x509 -newkey rsa:2048 -nodes -keyout rogue-ca-key.pem -out rogue-ca.pem -days 365 -subj "/CN=Rogue QA CA"
+openssl req -newkey rsa:2048 -nodes -keyout qa-untrusted-key.pem -out qa-untrusted.csr -subj "/CN=QA_Untrusted"
+openssl x509 -req -in qa-untrusted.csr -CA rogue-ca.pem -CAkey rogue-ca-key.pem -CAcreateserial -out qa-untrusted.pem -days 365
+openssl pkcs12 -export -inkey qa-untrusted-key.pem -in qa-untrusted.pem -out qa-untrusted.p12
+```
+
+Store all `.p12` files and passphrases outside the repo; record locations (not passwords) in `01-lab-environment.md`.
+
+---
+
+## Exit criteria
+
+- Final base URL recorded; TLS verifies from Node without disabling checks.
+- REST status known.
+- Backups taken and restore steps documented.
+- QA admin identities exist and each one's login is confirmed in the audit log.
+
+---
+
+## Results log
+
+| Date | Item | Result / notes |
 |---|---|---|
-| EJBCA edition / version | Enterprise 9.9.0 | Confirmed |
-| Helm chart | `ejbca-helm-9.9.0.tgz` | Confirmed |
-| Image | `keyfactor.jfrog.io/dev-oci/ejbca-ee:latest` (amd64) | **Pin to 9.9.0 — see R5** |
-| Platform | Windows, Podman machine (rootful), kind cluster `ejbca` | Confirmed |
-| Database | MariaDB (Bitnami chart), release `mariadb`, PVC `data-mariadb-0` | Confirmed; survives pod restarts, **not** `kind delete` |
-| Audit to DB | `LOG_AUDIT_TO_DB: true` | Confirmed |
-| Admin Web URL | `https://localhost:8443/ejbca/adminweb/` | Confirmed (R1) |
-| RA Web URL | `https://localhost:8443/ejbca/ra/` | Confirmed |
-| Access path | localhost:8443 → kind node 30443 → `ejbca-nodeport` → nginx sidecar → EJBCA | Confirmed |
-| nginx host name | `ejbcahost` | Confirmed |
-| nginx client-cert CA | `ejbcahost-CA.pem` in secret `nginx-tls` (ManagementCA) | Confirmed |
-| nginx client-cert mode | `ssl_verify_client optional_no_ca` — requests a cert, but doesn't require one or require a trusted issuer; EJBCA must make the access decision | Confirmed 2026-12-21 |
-| Admin authentication | Client certificate; SuperAdmin = `CN=SuperAdmin`, issued by ManagementCA | Confirmed |
-| Public access | Removed after confirming `CN=SuperAdmin` in audit log | Confirmed |
-| CAs | `ManagementCA` (SOFT token, auto-activation) | `QA_Test_CA` to create in Phase 2 |
-| REST Certificate Management enabled? | | To confirm (R3) |
-| REST API base | `https://<base>/ejbca/ejbca-rest-api/v1/` (expected) | To confirm (R3) |
-| OCSP URL | `https://<base>/ejbca/publicweb/status/ocsp` (expected) | To confirm in Phase 6 |
-| Server cert trust | Self-signed (`CN=localhost`), valid 2026-12-20 to 2029-03-24; Node trusts it via `NODE_EXTRA_CA_CERTS` = path to `server.pem` | Confirmed 2026-12-21 (R2) |
-| Node.js version | v24.13.0 | Confirmed 2026-12-21 (R4) |
-| Playwright version | 1.66.1 (project folder `ejbca-security-qa`, beside `ejbca training`) | Confirmed 2026-12-21 (R4) — needs ≥ 1.46 |
-| Server cert SAN | `DNS:localhost`, `DNS:ejbcahost` | Confirmed 2026-12-21 (live cert matches `server.pem`) |
-| Final base URL for all tools | `https://localhost:8443` | Confirmed 2026-12-21 (R1) |
-
-### Test admin identities
-
-| Identity | Cert CN | Issued by | EJBCA role | `.p12` location (outside Git) | Status |
-|---|---|---|---|---|---|
-| SuperAdmin | `SuperAdmin` | ManagementCA | Super Administrator Role | | Exists — manual use only |
-| QA Administrator | `QA_Admin` | ManagementCA | | | To create |
-| QA RA Administrator | `QA_RA_Admin` | ManagementCA | | | To create |
-| QA Auditor | `QA_Auditor` | ManagementCA | | | To create |
-| QA No-Role | `QA_NoRole` | ManagementCA | none (negative tests) | | To create |
-| QA Untrusted | `QA_Untrusted` | Rogue OpenSSL CA | none (negative tests) | | To create |
-
-Confirm actual permissions in EJBCA role configuration — role names don't imply permissions.
-
----
-
-## Readiness checklist (before automating)
-
-Items R1–R6 block Phase 2 onward. The rest are completed in the phase noted.
-
-- [x] **R1 — Server cert hostname.** Done 2026-12-21. The live cert's SAN lists `localhost` and `ejbcahost`, so no hosts entry or reissue is needed. Final base URL and Playwright `clientCertificates` origin: `https://localhost:8443`. Recheck with `openssl x509 -in server.pem -noout -ext subjectAltName` if the server cert is ever replaced.
-- [x] **R2 — Node trusts the server cert.** Done 2026-12-21, tested with Node rather than curl. Without `NODE_EXTRA_CA_CERTS`: `DEPTH_ZERO_SELF_SIGNED_CERT`. With it set to `server.pem`: TLS succeeds with verification on. Set permanently for the Windows user with `setx`; new Command Prompt windows pick it up.
-- [ ] **R3 — REST Certificate Management.** Check System Configuration → Protocol Configuration; enable if needed; record result.
-- [x] **R4 — Versions.** Done 2026-12-21: Node v24.13.0, Playwright 1.66.1. Run `npx playwright` from the `ejbca-security-qa` folder.
-- [ ] **R5 — Pin the image.** Tag the loaded image as `9.9.0` (or record its digest) and update `values.yaml`. See *Pinning the image* below.
-- [ ] **R6 — Backups.** `superadmin.p12` + password and CA token authentication code stored outside the cluster; MariaDB dump taken. See *Backup and restore*.
-- [ ] **R7 — QA admin certs issued and mapped to roles** (Phase 1 creates, Phase 4 tests).
-- [ ] **R8 — `QA_Test_CA` created** (Phase 2).
-- [ ] **R9 — SuperAdmin excluded from automation** (Phase 9).
-- [ ] **R10 — One Playwright fixture per role** with origin from R1, `pfxPath` + passphrase from env vars (Phase 9).
-- [ ] **R11 — Expected rejection layer recorded for each negative auth test** — nginx (TLS) vs EJBCA (role) (Phase 4).
-
----
-
-## Daily operations
-
-Run from the `ejbca training` folder.
-
-| Task | Command |
-|---|---|
-| Start | `powershell -ExecutionPolicy Bypass -File "ejbca-kind-mariadb\start-ejbca.ps1"` |
-| Stop cluster | `podman stop -t 60 ejbca-control-plane` |
-| Pod status | `kubectl get pods` |
-| EJBCA log | `kubectl logs ejbca-0 -c ejbca --tail 50` |
-| Apply value changes | `helm upgrade ejbca <path>\ejbca-helm-9.9.0.tgz -f values.yaml -f "ejbca-kind-mariadb\values-ejbca-mariadb.yaml"` |
-| EJBCA CLI | `kubectl exec ejbca-0 -c ejbca -- /opt/keyfactor/bin/ejbca.sh <command>` |
-
-**Rules**
-- Every `helm upgrade` includes **both** `-f` files, or EJBCA falls back to H2.
-- `superadminPasswordOverride` stays commented out; never use `--set` on it.
-- Never `kind delete cluster --name ejbca` unless rebuilding (deletes CA and DB).
-- In PowerShell 5, `>` writes UTF-16. Use Command Prompt or `Out-File -Encoding utf8` for anything kubectl, Helm, or MariaDB will read.
-
----
-
-## Backup and restore
-
-Run in **Command Prompt** (not PowerShell 5) so the dump isn't written as UTF-16. The Bitnami image may provide `mariadb-dump` or `mysqldump`; use whichever exists.
-
-```bat
-kubectl exec mariadb-0 -- mariadb-dump -u root -p<root-password> ejbca > ejbca-backup-YYYYMMDD.sql
-```
-
-Restore (into the running MariaDB):
-
-```bat
-kubectl exec -i mariadb-0 -- mariadb -u root -p<root-password> ejbca < ejbca-backup-YYYYMMDD.sql
-```
-
-Restart `ejbca-0` after a restore. Take a dump before Phase 2 and before any CA/profile changes. Keep dumps out of Git — they contain key material for SOFT tokens.
-
----
-
-## Pinning the image
-
-```bat
-podman tag keyfactor.jfrog.io/dev-oci/ejbca-ee:latest keyfactor.jfrog.io/dev-oci/ejbca-ee:9.9.0
-podman image inspect keyfactor.jfrog.io/dev-oci/ejbca-ee:9.9.0 --format "{{.Digest}}"
-```
-
-Then set `image.tag: "9.9.0"` in `values.yaml`. If kind can't see the new tag, save it and load the archive (kind with Podman may need `KIND_EXPERIMENTAL_PROVIDER=podman`):
-
-```bat
-podman save -o ejbca-ee-9.9.0.tar keyfactor.jfrog.io/dev-oci/ejbca-ee:9.9.0
-kind load image-archive ejbca-ee-9.9.0.tar --name ejbca
-```
-
----
-
-## Security state
-
-- Public access removed (Home → Possible Security Issue → Remove) after confirming a `CN=SuperAdmin` login in the audit log.
-- `superadmin.p12` + password are the only way into the Admin Web. Back them up (R6).
-- ManagementCA crypto token authentication code is needed if the token is deactivated or moved.
-- Lab-only choices: SOFT crypto token, sample Subject DN `O=EJBCA Sample,C=SE`, simple MariaDB passwords, self-signed nginx server cert (825 days).
-
-## Open build items (from setup log)
-
-- [ ] Update `setup-ejbca.ps1` to create the `nginx-tls` secret and nginx settings before any rebuild.
-- [ ] Optional: `stop-ejbca.ps1`.
-- [ ] Optional: replace sample Subject DN on next rebuild.
+| 2026-12-19/20 | Initial build | Done — see setup log |
+| 2026-12-21 | R1 — Server cert hostname | Pass. SHA-256 fingerprint of the cert served on `localhost:8443` matches `server.pem`; SAN = `DNS:localhost, DNS:ejbcahost`. Final base URL `https://localhost:8443`. Trust not yet tested (R2). |
+| 2026-12-21 | R2 — Node trust | Pass. Negative: no `NODE_EXTRA_CA_CERTS` → `DEPTH_ZERO_SELF_SIGNED_CERT`. Positive: set to `server.pem` → TLS OK, HTTP 404 on `/ejbca/`, no client cert sent. |
+| 2026-12-21 | nginx client-cert mode | The 404 without a client cert suggested nginx doesn't require one. Confirmed in live config: `ssl_verify_client optional_no_ca`. Expected rejection layer for AUTH-002, 003, 009 changed to EJBCA. |
+| 2026-12-21 | R4 — Versions | Done. Node v24.13.0; Playwright 1.66.1 installed in new project folder `ejbca-security-qa`, separate from the folder holding private keys. `NODE_EXTRA_CA_CERTS` confirmed permanent. |
+| 2026-12-21 | Follow-up before first GitHub push | Playwright setup added a GitHub Actions workflow. Delete it or make it manual-only; GitHub's runners can't reach the local lab. |
+| | | |
