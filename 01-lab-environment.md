@@ -21,6 +21,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | Access path | localhost:8443 → kind node 30443 → `ejbca-nodeport` → nginx sidecar → EJBCA | Confirmed |
 | nginx host name | `ejbcahost` | Confirmed |
 | nginx client-cert CA | `ejbcahost-CA.pem` in secret `nginx-tls` (ManagementCA) | Confirmed |
+| nginx client-cert mode | `ssl_verify_client optional_no_ca` — requests a cert, but doesn't require one or require a trusted issuer; EJBCA must make the access decision | Confirmed 2026-12-21 |
 | Admin authentication | Client certificate; SuperAdmin = `CN=SuperAdmin`, issued by ManagementCA | Confirmed |
 | Public access | Removed after confirming `CN=SuperAdmin` in audit log | Confirmed |
 | CAs | `ManagementCA` (SOFT token, auto-activation) | `QA_Test_CA` to create in Phase 2 |
@@ -29,7 +30,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | OCSP URL | `https://<base>/ejbca/publicweb/status/ocsp` (expected) | To confirm in Phase 6 |
 | Server cert trust | Self-signed (`CN=localhost`), valid 2026-12-20 to 2029-03-24; Node trusts it via `NODE_EXTRA_CA_CERTS` = path to `server.pem` | Confirmed 2026-12-21 (R2) |
 | Node.js version | v24.13.0 | Confirmed 2026-12-21 (R4) |
-| Playwright version | | To record (R4) — needs ≥ 1.46 |
+| Playwright version | 1.66.1 (project folder `ejbca-security-qa`, beside `ejbca training`) | Confirmed 2026-12-21 (R4) — needs ≥ 1.46 |
 | Server cert SAN | `DNS:localhost`, `DNS:ejbcahost` | Confirmed 2026-12-21 (live cert matches `server.pem`) |
 | Final base URL for all tools | `https://localhost:8443` | Confirmed 2026-12-21 (R1) |
 
@@ -53,9 +54,9 @@ Confirm actual permissions in EJBCA role configuration — role names don't impl
 Items R1–R6 block Phase 2 onward. The rest are completed in the phase noted.
 
 - [x] **R1 — Server cert hostname.** Done 2026-12-21. The live cert's SAN lists `localhost` and `ejbcahost`, so no hosts entry or reissue is needed. Final base URL and Playwright `clientCertificates` origin: `https://localhost:8443`. Recheck with `openssl x509 -in server.pem -noout -ext subjectAltName` if the server cert is ever replaced.
-- [x] **R2 — Node trusts the server cert.** Done 2026-12-21, tested with Node rather than curl. Without `NODE_EXTRA_CA_CERTS`: `DEPTH_ZERO_SELF_SIGNED_CERT`. With it set to `server.pem`: TLS succeeds with verification on. Follow-up: set the variable permanently with `setx` (so far set for one Command Prompt session only).
+- [x] **R2 — Node trusts the server cert.** Done 2026-12-21, tested with Node rather than curl. Without `NODE_EXTRA_CA_CERTS`: `DEPTH_ZERO_SELF_SIGNED_CERT`. With it set to `server.pem`: TLS succeeds with verification on. Set permanently for the Windows user with `setx`; new Command Prompt windows pick it up.
 - [ ] **R3 — REST Certificate Management.** Check System Configuration → Protocol Configuration; enable if needed; record result.
-- [ ] **R4 — Versions.** Record `node -v` and `npx playwright --version`.
+- [x] **R4 — Versions.** Done 2026-12-21: Node v24.13.0, Playwright 1.66.1. Run `npx playwright` from the `ejbca-security-qa` folder.
 - [ ] **R5 — Pin the image.** Tag the loaded image as `9.9.0` (or record its digest) and update `values.yaml`. See *Pinning the image* below.
 - [ ] **R6 — Backups.** `superadmin.p12` + password and CA token authentication code stored outside the cluster; MariaDB dump taken. See *Backup and restore*.
 - [ ] **R7 — QA admin certs issued and mapped to roles** (Phase 1 creates, Phase 4 tests).
