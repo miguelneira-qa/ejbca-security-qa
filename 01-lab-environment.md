@@ -25,8 +25,9 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | Admin authentication | Client certificate; SuperAdmin = `CN=SuperAdmin`, issued by ManagementCA | Confirmed |
 | Public access | Removed after confirming `CN=SuperAdmin` in audit log | Confirmed |
 | CAs | `ManagementCA` (SOFT token, auto-activation) | `QA_Test_CA` to create in Phase 2 |
-| REST Certificate Management enabled? | | To confirm (R3) |
-| REST API base | `https://<base>/ejbca/ejbca-rest-api/v1/` (expected) | To confirm (R3) |
+| REST Certificate Management enabled? | Yes — covers `/v1/ca` and `/v1/certificate` | Confirmed 2026-12-21 (R3) |
+| REST API base | `https://localhost:8443/ejbca/ejbca-rest-api/v1/` | Confirmed 2026-12-21 (R3) |
+| REST browser protection | On: requests with `Sec-Fetch-Mode` need the header `X-Keyfactor-Requested-With`, or EJBCA returns 403 "This service has been disabled." Keep it on. | Confirmed 2026-12-21 |
 | OCSP URL | `https://<base>/ejbca/publicweb/status/ocsp` (expected) | To confirm in Phase 6 |
 | Server cert trust | Self-signed (`CN=localhost`), valid 2026-12-20 to 2029-03-24; Node trusts it via `NODE_EXTRA_CA_CERTS` = path to `server.pem` | Confirmed 2026-12-21 (R2) |
 | Node.js version | v24.13.0 | Confirmed 2026-12-21 (R4) |
@@ -55,7 +56,7 @@ Items R1–R6 block Phase 2 onward. The rest are completed in the phase noted.
 
 - [x] **R1 — Server cert hostname.** Done 2026-12-21. The live cert's SAN lists `localhost` and `ejbcahost`, so no hosts entry or reissue is needed. Final base URL and Playwright `clientCertificates` origin: `https://localhost:8443`. Recheck with `openssl x509 -in server.pem -noout -ext subjectAltName` if the server cert is ever replaced.
 - [x] **R2 — Node trusts the server cert.** Done 2026-12-21, tested with Node rather than curl. Without `NODE_EXTRA_CA_CERTS`: `DEPTH_ZERO_SELF_SIGNED_CERT`. With it set to `server.pem`: TLS succeeds with verification on. Set permanently for the Windows user with `setx`; new Command Prompt windows pick it up.
-- [ ] **R3 — REST Certificate Management.** Check System Configuration → Protocol Configuration; enable if needed; record result.
+- [x] **R3 — REST Certificate Management.** Done 2026-12-21. Enabled under System Configuration → System Configuration → Protocol Configuration tab. `GET /v1/certificate/status` returns 200 and EJBCA 9.9.0 Enterprise, with no client cert. Don't test with Node `fetch()`: it adds `Sec-Fetch-Mode` and triggers the browser protection. Use `https.get`.
 - [x] **R4 — Versions.** Done 2026-12-21: Node v24.13.0, Playwright 1.66.1. Run `npx playwright` from the `ejbca-security-qa` folder.
 - [ ] **R5 — Pin the image.** Tag the loaded image as `9.9.0` (or record its digest) and update `values.yaml`. See *Pinning the image* below.
 - [ ] **R6 — Backups.** `superadmin.p12` + password and CA token authentication code stored outside the cluster; MariaDB dump taken. See *Backup and restore*.

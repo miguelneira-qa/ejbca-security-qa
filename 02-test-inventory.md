@@ -54,6 +54,7 @@ Single list of every test. Update Status, Automated, and Evidence after each ses
 | SEC-002 | Security response headers | HSTS, X-Frame-Options/CSP present | Policy (ASVS) | — | Not Run | No | | |
 | SEC-003 | Markup in end-entity CN shown safely in Admin UI | Rendered as text, not executed | Policy (ASVS) | — | Not Run | No | | |
 | SEC-004 | State-changing request without CSRF token | Rejected | Policy (ASVS) | — | Not Run | No | | |
+| SEC-005 | REST call with browser header (`Sec-Fetch-Mode`), without and with `X-Keyfactor-Requested-With` | Without: rejected. With: accepted | Docs | EJBCA | Pass (manual, status endpoint) | No | Phase 1 results log, 2026-12-21 | |
 
 ## Phase 5 — Validation and trust
 

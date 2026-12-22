@@ -162,6 +162,8 @@ Scripts:
 - API for setup and most assertions; UI only for what must be shown in the UI (access pages, audit view, SEC checks).
 - Unique entity names per run; don't plan to clean up revoked certs — create new ones.
 - Wait on locators and responses, never fixed sleeps.
+- For REST calls, use Playwright's `request` contexts, not `fetch()` (Node or in-page). `fetch()` sends `Sec-Fetch-Mode`, which EJBCA rejects with 403 unless `X-Keyfactor-Requested-With` is present. Verify that `request` contexts don't send it.
+- For denial tests, assert on the response body as well as the 403, so the browser protection can't pass as a role denial.
 - Attach API response bodies and parsed cert details to the report (`testInfo.attach`) as evidence.
 - Optional stretch: run the suite in GitHub Actions against a kind cluster.
 

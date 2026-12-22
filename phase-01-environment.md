@@ -22,7 +22,7 @@ Readiness items from `01-lab-environment.md`:
 
 - [x] R1 — Server cert hostname / final base URL (`https://localhost:8443`)
 - [x] R2 — Node trusts the server cert (set permanently with `setx`)
-- [ ] R3 — REST Certificate Management enabled and recorded
+- [x] R3 — REST Certificate Management enabled and recorded
 - [x] R4 — Node and Playwright versions recorded
 - [ ] R5 — Image pinned to 9.9.0
 - [ ] R6 — Backups (`superadmin.p12`, CA token code, MariaDB dump)
@@ -73,5 +73,7 @@ Store all `.p12` files and passphrases outside the repo; record locations (not p
 | 2026-12-21 | R2 — Node trust | Pass. Negative: no `NODE_EXTRA_CA_CERTS` → `DEPTH_ZERO_SELF_SIGNED_CERT`. Positive: set to `server.pem` → TLS OK, HTTP 404 on `/ejbca/`, no client cert sent. |
 | 2026-12-21 | nginx client-cert mode | The 404 without a client cert suggested nginx doesn't require one. Confirmed in live config: `ssl_verify_client optional_no_ca`. Expected rejection layer for AUTH-002, 003, 009 changed to EJBCA. |
 | 2026-12-21 | R4 — Versions | Done. Node v24.13.0; Playwright 1.66.1 installed in new project folder `ejbca-security-qa`, separate from the folder holding private keys. `NODE_EXTRA_CA_CERTS` confirmed permanent. |
+| 2026-12-21 | R3 — REST API | Pass. REST Certificate Management was Disabled originally; enabled it. Status endpoint now returns 200, `EJBCA 9.9.0 Enterprise`. |
+| 2026-12-21 | R3 — Misleading 403 | With REST enabled, Node `fetch()` still got 403 "This service has been disabled", even after a pod restart. Cause isolated with three requests: plain → 200; with `Sec-Fetch-Mode: cors` → 403; with that plus `X-Keyfactor-Requested-With` → 200. It is EJBCA's browser (CSRF) protection, not the protocol setting. |
 | 2026-12-21 | Follow-up before first GitHub push | Playwright setup added a GitHub Actions workflow. Delete it or make it manual-only; GitHub's runners can't reach the local lab. |
 | | | |
