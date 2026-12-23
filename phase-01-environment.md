@@ -38,9 +38,24 @@ Admins in EJBCA are certificates matched to roles. For each QA identity:
 2. Enroll and download the `.p12` **once** (a second click reuses the code — see setup log 6.9).
 3. **Roles and Access Rules**: create or pick a role, add a **member** matching on `X509: CN, Common name` = `QA_Auditor` with CA = ManagementCA.
 4. Set access rules for the role (e.g., Auditor template for `QA_Auditor`).
-5. Verify manually: import the `.p12` into a separate browser profile, log in, and confirm the audit log shows the right CN.
+5. Verify manually: import the `.p12` into Windows (Current User), close all Incognito windows, open a new one, log in with the right certificate, and confirm the audit log shows the right CN. (Chrome profiles share the Windows certificate store, so a separate profile doesn't isolate certificates.)
 
 Repeat for `QA_Admin`, `QA_RA_Admin`, and `QA_NoRole` (no role membership at all).
+
+**R7 progress (2026-12-22):** `QA_Auditor`, `QA_NoRole`, and `QA_Admin` done. **Resume at `QA_RA_Admin`**, then `QA_Untrusted`.
+
+Settings used: end entity profile `EMPTY`, certificate profile `ENDUSER`, CA ManagementCA, token P12; enroll in RA Web → Enroll → Use Username with RSA 2048 and Download PKCS#12.
+
+Planned access rules for `QA RA Admin Role` (member `X509: CN, Common name` = `QA_RA_Admin`, CA ManagementCA):
+
+- Template: RA Administrators
+- Authorized CAs: none for now. Roles match on CN, so an RA admin able to issue from ManagementCA could create a cert named `QA_Admin` and gain that role.
+- End Entity Rules: Create, Edit, Revoke, View End Entities, View History
+- End Entity Profiles: none for now
+- Other Rules: View Audit Log
+- Phase 2: add `QA_Test_CA` and the `QA_Test_User` profile to this role
+
+If EJBCA won't save the role without a CA, stop and decide; don't select ManagementCA just to get past it.
 
 For `QA_Untrusted`, create a throwaway CA with OpenSSL — it must **not** be in `ejbcahost-CA.pem`:
 
@@ -80,4 +95,15 @@ Store all `.p12` files and passphrases outside the repo; record locations (not p
 | 2026-12-21 | Health check after R5/R6 work | Status endpoint 200; SuperAdmin login works; ManagementCA listed with CA Service OK. |
 | 2026-12-21 | Observation — ManagementCA CRL | Admin Web home page shows a CRL Status warning for ManagementCA. Likely an expired CRL with no automatic renewal; cause not verified. Follow up in Phase 6. |
 | 2026-12-21 | Follow-up before first GitHub push | Playwright setup added a GitHub Actions workflow. Delete it or make it manual-only; GitHub's runners can't reach the local lab. |
+| 2026-12-22 | Backup before R7 | `ejbca-backup-20261222.sql` (269,639 bytes), ends with "Dump completed". Taken 16:57 local, before `QA_Auditor` was issued. An earlier attempt failed because the cluster was stopped and left an empty file; overwritten. |
+| 2026-12-22 | R7 — `QA_Auditor` certificate | Issued by ManagementCA, RSA 2048, P12, `ENDUSER` profile. Serial `6E64D5D616C05439B0019F8342E29D539A56A81E`; valid 2026-12-23 00:55:37 to 2028-12-22 00:55:36 GMT; EKU = Client Authentication, E-mail Protection. |
+| 2026-12-22 | R7 — `QA_Auditor` role and login | Role `QA Auditor Role` (Auditor template, ManagementCA), member matched on CN. Audit log shows Administrator Log-In, Success, `CN=QA_Auditor`, 01:27:04Z, with the matching serial. |
+| 2026-12-22 | AUD-004 — Auditor views audit log | Pass (manual). `QA_Auditor` opened Supervision Functions → Audit Log and saw results. Attempts to change anything were not tested. |
+| 2026-12-22 | Observation — audit log default filter | The Audit Log page opens with the condition "Event Not equals Access Control", so those events are hidden until it is removed. The AUTH-004 login refusal was not hidden by it: that is logged as "Administrator Log-In" with outcome Failure. Whether a denied operation inside a session (AUD-009) appears as "Access Control" is still to be checked, so remove the filter for that test. |
+| 2026-12-22 | R7 — `QA_NoRole` certificate | Issued by ManagementCA with the same settings as `QA_Auditor`; no role membership. Serial `20D7F48BE38636F6258634A1DACEFA849C6EC9EB`; valid 2026-12-23 01:28:37 to 2028-12-22 01:28:36 GMT; EKU = Client Authentication, E-mail Protection. |
+| 2026-12-22 | R7 — `QA_NoRole` refusal in audit log | Admin Web login attempt logged at 01:42:39Z: Administrator Log-In, Failure, `CN=QA_NoRole`, "Client certificate has no access", serial starting `20D7F48BE38636F62`. Three identical-type entries in the same second; cause of the repeats not verified. |
+| 2026-12-22 | R7 — `QA_Admin` certificate | Issued by ManagementCA with the same settings as `QA_Auditor`. Serial `7053879E2DDDF7D7FB4542D5495CB608B63862CB`; valid 2026-12-23 03:00:07 to 2028-12-22 03:00:06 GMT; EKU = Client Authentication, E-mail Protection. First enrollment attempt was refused with a combined message (name, status, or enrollment code wrong); resetting the code fixed it. The audit log shows the three failed attempts (03:02:33Z–03:04:11Z) as "Wrong username or password", Failure. |
+| 2026-12-22 | R7 — `QA_Admin` role and login | Role `QA Admin Role` (CA Administrators template, ManagementCA), member matched on CN. Audit log shows Administrator Log-In, Success, `CN=QA_Admin`, 03:42:34Z, with the matching serial. The role can edit roles, so AUTH-012 was added. |
+| 2026-12-22 | Observation — certificate backdating | Audit log records issuance at 01:05:37Z, but `notBefore` is 00:55:37Z: 10 minutes earlier. Relevant to CERT-005 and audit time comparisons. |
+| 2026-12-22 | Observation — audit `remoteip` | Admin logins show `remoteip=0:0:0:0:0:0:0:1` or `127.0.0.1` (both loopback). Likely because EJBCA sees the nginx sidecar, not the browser; cause not verified. Follow up in Phase 7. |
 | | | |

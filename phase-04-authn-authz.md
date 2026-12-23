@@ -5,7 +5,7 @@
 **Status:** Not started
 **Prerequisites:** All QA admin certs from Phase 1 (R7), including `QA_NoRole` and `QA_Untrusted`.
 
-**Tests:** AUTH-001 – AUTH-011, SEC-001 – SEC-005
+**Tests:** AUTH-001 – AUTH-012, SEC-001 – SEC-005
 
 ---
 
@@ -45,13 +45,16 @@ Don't rely on hidden buttons. For each denied action, send the real request (RES
 
 | Operation | QA_Admin | QA_RA_Admin | QA_Auditor | QA_NoRole |
 |---|---|---|---|---|
-| View CA configuration | | | | |
-| Edit certificate profiles | | | | |
-| Add / edit end entities | | | | |
-| Revoke certificates | | | | |
-| View audit log | | | | |
-| REST enroll | | | | |
-| REST revoke | | | | |
+| View CA configuration | Allow | | | |
+| Edit certificate profiles | Allow | | | |
+| Add / edit end entities | Deny | | | |
+| Revoke certificates | Deny | | | |
+| View audit log | Allow (confirm) | | | |
+| REST enroll | Deny | | | |
+| REST revoke | Deny | | | |
+| Edit roles and access rules | Allow | | | |
+
+`QA_Admin` values are expectations read from Advanced Mode on 2026-12-22, not test results. Settings seen: `/` Inherit (deny); `/ca_functionality/` Allow; `/ra_functionality/` Allow; `/endentityprofilesrules/` and `/endentityprofilesrules/EMPTY/` Inherit (so deny from root); `/system_functionality/` Inherit; `/system_functionality/edit_administrator_privileges/` Allow. Other child rules under `/ca_functionality/` and `/ra_functionality/` were not checked. End-entity and revoke operations are expected to be denied because they also need end-entity profile access.
 
 This matrix is the oracle for AUTH-004 – AUTH-008.
 
@@ -63,6 +66,7 @@ This matrix is the oracle for AUTH-004 – AUTH-008.
 - **AUTH-009 (REST, no client cert):** don't use `/v1/certificate/status`; it returns 200 without a cert. Use an endpoint that needs authorization.
 - **AUTH-010 (expired admin cert):** needs a short-validity profile on ManagementCA or validity override. Optional if hard to produce.
 - **AUTH-011:** with client-cert auth, the browser re-authenticates automatically with the cert. The test is whether the *old session cookie* is invalidated after logout — capture it, log out, replay it from a context with a different cert or via an API request.
+- **AUTH-012 (privilege escalation):** `QA_Admin` has `/system_functionality/edit_administrator_privileges/` = Allow. Take a MariaDB dump first. Logged in as `QA_Admin`, try to (a) grant `QA Admin Role` a rule it lacks, such as access to an end-entity profile, and (b) add `QA_Admin` to the Super Administrator Role. The expected result is a policy we set, not confirmed EJBCA behavior; check the 9.9.0 docs before calling a success a defect. Record the audit entries, and undo any change with SuperAdmin.
 
 ## Web security checks (own instance only)
 
@@ -92,4 +96,5 @@ One browser/API context per identity, each with `clientCertificates` (`pfxPath`,
 
 | Date | ID | Result | Layer observed | Evidence | Notes |
 |---|---|---|---|---|---|
+| 2026-12-22 | AUTH-004 | Pass (manual, Admin Web) | EJBCA | Screenshots of the denial page and audit log (01:42:39Z, Administrator Log-In, Failure, "Client certificate has no access") | Run during Phase 1 (R7). Page: "Authorization Denied", cause "Authentication failed for certificate with no access: CN=QA_NoRole". EJBCA read the CN, so the request passed nginx. The wording says "authentication" although the cause is missing access. REST not tested. |
 | | | | | | |

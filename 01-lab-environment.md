@@ -32,6 +32,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | Server cert trust | Self-signed (`CN=localhost`), valid 2026-12-20 to 2029-03-24; Node trusts it via `NODE_EXTRA_CA_CERTS` = path to `server.pem` | Confirmed 2026-12-21 (R2) |
 | Node.js version | v24.13.0 | Confirmed 2026-12-21 (R4) |
 | Playwright version | 1.66.1 (project folder `ejbca-security-qa`, beside `ejbca training`) | Confirmed 2026-12-21 (R4) — needs ≥ 1.46 |
+| OpenSSL version | 3.5.4, bundled with Git (`C:\Program Files\Git\mingw64\bin`) | Confirmed 2026-12-22 |
 | Server cert SAN | `DNS:localhost`, `DNS:ejbcahost` | Confirmed 2026-12-21 (live cert matches `server.pem`) |
 | Final base URL for all tools | `https://localhost:8443` | Confirmed 2026-12-21 (R1) |
 
@@ -40,10 +41,10 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | Identity | Cert CN | Issued by | EJBCA role | `.p12` location (outside Git) | Status |
 |---|---|---|---|---|---|
 | SuperAdmin | `SuperAdmin` | ManagementCA | Super Administrator Role | | Exists — manual use only |
-| QA Administrator | `QA_Admin` | ManagementCA | | | To create |
+| QA Administrator | `QA_Admin` | ManagementCA | QA Admin Role (CA Administrators template) | `PKI\qa-certs\QA_Admin.p12` | Login confirmed in audit log 2026-12-22 |
 | QA RA Administrator | `QA_RA_Admin` | ManagementCA | | | To create |
-| QA Auditor | `QA_Auditor` | ManagementCA | | | To create |
-| QA No-Role | `QA_NoRole` | ManagementCA | none (negative tests) | | To create |
+| QA Auditor | `QA_Auditor` | ManagementCA | QA Auditor Role (Auditor template) | `PKI\qa-certs\QA_Auditor.p12` | Login confirmed in audit log 2026-12-22 |
+| QA No-Role | `QA_NoRole` | ManagementCA | none (negative tests) | `PKI\qa-certs\QA_NoRole.p12` | Issued; Admin Web access denied as expected 2026-12-22 |
 | QA Untrusted | `QA_Untrusted` | Rogue OpenSSL CA | none (negative tests) | | To create |
 
 Confirm actual permissions in EJBCA role configuration — role names don't imply permissions.
