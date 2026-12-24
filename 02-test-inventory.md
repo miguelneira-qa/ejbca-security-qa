@@ -15,10 +15,10 @@ Single list of every test. Update Status, Automated, and Evidence after each ses
 
 | ID | Scenario | Expected | Oracle | Status | Automated | Evidence | Tags |
 |---|---|---|---|---|---|---|---|
-| CFG-001 | Create `QA_Test_TLS_Client` certificate profile | Saves successfully | Docs | Not Run | No | | |
-| CFG-002 | Create `QA_Test_User` end-entity profile referencing permitted CA/profile | Saves successfully | Docs | Not Run | No | | |
-| CFG-003 | Create `QA_Test_CA` (issuing/test CA) | CA active, cert chains to expected root | Docs | Not Run | No | | |
-| CFG-004 | Issued certificate properties match profile | KU/EKU, validity, key, SAN match configured values | Config | Not Run | No | | |
+| CFG-001 | Create `QA_Test_TLS_Client` certificate profile | Saves successfully | Docs | Pass (manual) | No | Phase 2 results log, 2026-12-23 | |
+| CFG-002 | Create `QA_Test_User` end-entity profile referencing permitted CA/profile | Saves successfully | Docs | Pass (manual) | No | Phase 2 results log, 2026-12-23 | |
+| CFG-003 | Create `QA_Test_CA` (issuing/test CA) | CA active, cert chains to expected root | Docs | Pass (manual) | No | Phase 2 results log, 2026-12-23 | |
+| CFG-004 | Issued certificate properties match profile | KU/EKU, validity, key, SAN match configured values | Config | Pass (manual, `qa-user-001`) | No | Phase 2 results log, 2026-12-23 | |
 
 ## Phase 3 — Enrollment and lifecycle
 

@@ -24,7 +24,8 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | nginx client-cert mode | `ssl_verify_client optional_no_ca` — requests a cert, but doesn't require one or require a trusted issuer; EJBCA must make the access decision | Confirmed 2026-12-21 |
 | Admin authentication | Client certificate; SuperAdmin = `CN=SuperAdmin`, issued by ManagementCA | Confirmed |
 | Public access | Removed after confirming `CN=SuperAdmin` in audit log | Confirmed |
-| CAs | `ManagementCA` (SOFT token, auto-activation) | `QA_Test_CA` to create in Phase 2 |
+| CAs | `ManagementCA`; `QA_Root` (self-signed); `QA_Test_CA` (signed by `QA_Root`). All SOFT tokens with auto-activation. CA certificates in `PKI\qa-cas`. | QA CAs created and chain verified 2026-12-23 |
+| CRL URL (`QA_Test_CA`) | `https://localhost:8443/ejbca/publicweb/webdist/certdist?cmd=crl&issuer=CN%3DQA_Test_CA%2CO%3DQA+Lab%2CC%3DUS` | Confirmed 2026-12-23 (200, no client cert) |
 | REST Certificate Management enabled? | Yes — covers `/v1/ca` and `/v1/certificate` | Confirmed 2026-12-21 (R3) |
 | REST API base | `https://localhost:8443/ejbca/ejbca-rest-api/v1/` | Confirmed 2026-12-21 (R3) |
 | REST browser protection | On: requests with `Sec-Fetch-Mode` need the header `X-Keyfactor-Requested-With`, or EJBCA returns 403 "This service has been disabled." Keep it on. | Confirmed 2026-12-21 |
@@ -42,7 +43,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 |---|---|---|---|---|---|
 | SuperAdmin | `SuperAdmin` | ManagementCA | Super Administrator Role | | Exists — manual use only |
 | QA Administrator | `QA_Admin` | ManagementCA | QA Admin Role (CA Administrators template) | `PKI\qa-certs\QA_Admin.p12` | Login confirmed in audit log 2026-12-22 |
-| QA RA Administrator | `QA_RA_Admin` | ManagementCA | QA RA Admin Role (RA Administrators template; no Authorized CAs until Phase 2) | `PKI\qa-certs\QA_RA_Admin.p12` | Login confirmed in audit log 2026-12-23 |
+| QA RA Administrator | `QA_RA_Admin` | ManagementCA | QA RA Admin Role (RA Administrators template; Authorized CA `QA_Test_CA` and End Entity Profile `QA_Test_User` selected 2026-12-23, save to confirm) | `PKI\qa-certs\QA_RA_Admin.p12` | Login confirmed in audit log 2026-12-23 |
 | QA Auditor | `QA_Auditor` | ManagementCA | QA Auditor Role (Auditor template) | `PKI\qa-certs\QA_Auditor.p12` | Login confirmed in audit log 2026-12-22 |
 | QA No-Role | `QA_NoRole` | ManagementCA | none (negative tests) | `PKI\qa-certs\QA_NoRole.p12` | Issued; Admin Web access denied as expected 2026-12-22 |
 | QA Untrusted | `QA_Untrusted` | Rogue OpenSSL CA (`CN=Rogue QA CA`) | none (negative tests) | `PKI\qa-certs\untrusted\QA_Untrusted.p12` | Issued; Admin Web access denied as expected and logged 2026-12-23 |
@@ -62,7 +63,7 @@ Items R1–R6 block Phase 2 onward. The rest are completed in the phase noted.
 - [x] **R5 — Pin the image.** Done 2026-12-21. Tagged `9.9.0` in Podman and the kind node, `values.yaml` updated, `helm upgrade` applied; pod spec shows `ejbca-ee:9.9.0`. See *Pinning the image* below.
 - [x] **R6 — Backups.** Done 2026-12-21. MariaDB dump and `superadmin.p12` in `PKI\ejbca-backups`, copied to another drive; `.p12` password and CA token code in a password manager. Restore not yet tested. See *Backup and restore*.
 - [x] **R7 — QA admin certs issued and mapped to roles.** Done 2026-12-23 (Phase 4 tests their permissions).
-- [ ] **R8 — `QA_Test_CA` created** (Phase 2).
+- [x] **R8 — `QA_Test_CA` created.** Done 2026-12-23, signed by `QA_Root`.
 - [ ] **R9 — SuperAdmin excluded from automation** (Phase 9).
 - [ ] **R10 — One Playwright fixture per role** with origin from R1, `pfxPath` + passphrase from env vars (Phase 9).
 - [ ] **R11 — Expected rejection layer recorded for each negative auth test** — nginx (TLS) vs EJBCA (role) (Phase 4).
