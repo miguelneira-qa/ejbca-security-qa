@@ -41,7 +41,7 @@ Single list of every test. Update Status, Automated, and Evidence after each ses
 |---|---|---|---|---|---|---|---|---|
 | AUTH-001 | Admin Web with valid, role-mapped admin cert | Access granted; audit shows correct CN | Config | — | Not Run | No | | @smoke |
 | AUTH-002 | Admin Web with no client cert | Denied | Config | EJBCA (expected; nginx is `optional_no_ca`) | Not Run | No | | |
-| AUTH-003 | Admin Web with cert from untrusted CA | Denied | Config | EJBCA (expected; nginx is `optional_no_ca`) | Not Run | No | | |
+| AUTH-003 | Admin Web with cert from untrusted CA (`QA_Untrusted`, no role) | Denied | Config | EJBCA | Pass (manual, Node request; doesn't isolate the issuer, see AUTH-013) | No | Phase 4 results log, 2026-12-23 | |
 | AUTH-004 | Trusted cert with no role (`QA_NoRole`) | Authenticated but denied | Config | EJBCA | Pass (manual, Admin Web) | No | Phase 4 results log, 2026-12-22 | |
 | AUTH-005 | Revoked admin cert | Denied (record which layer rejects) | Docs | Record | Not Run | No | | @destructive |
 | AUTH-006 | Auditor attempts revocation via REST | Denied | Config | EJBCA | Not Run | No | | @smoke |
@@ -51,6 +51,7 @@ Single list of every test. Update Status, Automated, and Evidence after each ses
 | AUTH-010 | Expired admin cert | Denied | RFC5280 | Record | Not Run | No | | |
 | AUTH-011 | Reuse session cookie after logout | Old session not accepted | Policy | EJBCA | Not Run | No | | |
 | AUTH-012 | `QA_Admin` (can edit roles) attempts to raise its own access: grant itself rules it lacks, or join the Super Administrator Role | Denied; access unchanged | Policy (least privilege) | EJBCA | Not Run | No | | @destructive |
+| AUTH-013 | Rogue-CA cert whose CN matches a real role member (`CN=QA_Admin`, issuer `Rogue QA CA`) | Denied | Config (role member requires ManagementCA) | EJBCA | Not Run | No | | |
 | SEC-001 | Session cookie flags | `Secure`, `HttpOnly`, `SameSite` set | Policy (ASVS) | — | Not Run | No | | |
 | SEC-002 | Security response headers | HSTS, X-Frame-Options/CSP present | Policy (ASVS) | — | Not Run | No | | |
 | SEC-003 | Markup in end-entity CN shown safely in Admin UI | Rendered as text, not executed | Policy (ASVS) | — | Not Run | No | | |
@@ -97,7 +98,7 @@ _REV-001 merged into PKI-007._
 | AUD-004 | Auditor views audit log | Read-only access works | Config | Pass (manual, viewing only) | No | Phase 1 results log, 2026-12-22 | |
 | AUD-005 | No-role admin views audit log | Denied | Config | Not Run | No | | |
 | AUD-006 | Search audit by admin | Matching records | Docs | Not Run | No | | |
-| AUD-007 | Search audit by serial | Matching records | Docs | Not Run | No | | |
+| AUD-007 | Search audit by serial (include one with a leading zero, e.g. `QA_Untrusted`; the log stores it without the zero) | Matching records | Docs | Not Run | No | | |
 | AUD-008 | UI audit view matches database rows | Same events, timestamps, actor | Docs | Not Run | No | | |
 | AUD-009 | Denied operation (AUTH-006) is/isn't logged (remove the default filter "Event Not equals Access Control" first) | Record observed behavior | Docs | Not Run | No | | |
 

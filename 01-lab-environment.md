@@ -42,10 +42,10 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 |---|---|---|---|---|---|
 | SuperAdmin | `SuperAdmin` | ManagementCA | Super Administrator Role | | Exists — manual use only |
 | QA Administrator | `QA_Admin` | ManagementCA | QA Admin Role (CA Administrators template) | `PKI\qa-certs\QA_Admin.p12` | Login confirmed in audit log 2026-12-22 |
-| QA RA Administrator | `QA_RA_Admin` | ManagementCA | | | To create |
+| QA RA Administrator | `QA_RA_Admin` | ManagementCA | QA RA Admin Role (RA Administrators template; no Authorized CAs until Phase 2) | `PKI\qa-certs\QA_RA_Admin.p12` | Login confirmed in audit log 2026-12-23 |
 | QA Auditor | `QA_Auditor` | ManagementCA | QA Auditor Role (Auditor template) | `PKI\qa-certs\QA_Auditor.p12` | Login confirmed in audit log 2026-12-22 |
 | QA No-Role | `QA_NoRole` | ManagementCA | none (negative tests) | `PKI\qa-certs\QA_NoRole.p12` | Issued; Admin Web access denied as expected 2026-12-22 |
-| QA Untrusted | `QA_Untrusted` | Rogue OpenSSL CA | none (negative tests) | | To create |
+| QA Untrusted | `QA_Untrusted` | Rogue OpenSSL CA (`CN=Rogue QA CA`) | none (negative tests) | `PKI\qa-certs\untrusted\QA_Untrusted.p12` | Issued; Admin Web access denied as expected and logged 2026-12-23 |
 
 Confirm actual permissions in EJBCA role configuration — role names don't imply permissions.
 
@@ -61,7 +61,7 @@ Items R1–R6 block Phase 2 onward. The rest are completed in the phase noted.
 - [x] **R4 — Versions.** Done 2026-12-21: Node v24.13.0, Playwright 1.66.1. Run `npx playwright` from the `ejbca-security-qa` folder.
 - [x] **R5 — Pin the image.** Done 2026-12-21. Tagged `9.9.0` in Podman and the kind node, `values.yaml` updated, `helm upgrade` applied; pod spec shows `ejbca-ee:9.9.0`. See *Pinning the image* below.
 - [x] **R6 — Backups.** Done 2026-12-21. MariaDB dump and `superadmin.p12` in `PKI\ejbca-backups`, copied to another drive; `.p12` password and CA token code in a password manager. Restore not yet tested. See *Backup and restore*.
-- [ ] **R7 — QA admin certs issued and mapped to roles** (Phase 1 creates, Phase 4 tests).
+- [x] **R7 — QA admin certs issued and mapped to roles.** Done 2026-12-23 (Phase 4 tests their permissions).
 - [ ] **R8 — `QA_Test_CA` created** (Phase 2).
 - [ ] **R9 — SuperAdmin excluded from automation** (Phase 9).
 - [ ] **R10 — One Playwright fixture per role** with origin from R1, `pfxPath` + passphrase from env vars (Phase 9).

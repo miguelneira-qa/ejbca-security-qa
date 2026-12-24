@@ -2,7 +2,7 @@
 
 **Objective:** A safe, repeatable lab with everything automation depends on: a stable base URL, TLS trust, REST access, backups, and test admin identities.
 
-**Status:** In progress — cluster, database, ManagementCA, SuperAdmin login, and public-access removal are done (see `EJBCA-kind-lab-setup.md`).
+**Status:** Done 2026-12-23. Known gap: the database restore steps are documented but not tested. Build history is in `EJBCA-kind-lab-setup.md`.
 
 ---
 
@@ -26,7 +26,7 @@ Readiness items from `01-lab-environment.md`:
 - [x] R4 — Node and Playwright versions recorded
 - [x] R5 — Image pinned to 9.9.0
 - [x] R6 — Backups (`superadmin.p12`, CA token code, MariaDB dump)
-- [ ] R7 — QA admin certs issued and mapped to roles (below)
+- [x] R7 — QA admin certs issued and mapped to roles (below)
 
 ---
 
@@ -42,11 +42,11 @@ Admins in EJBCA are certificates matched to roles. For each QA identity:
 
 Repeat for `QA_Admin`, `QA_RA_Admin`, and `QA_NoRole` (no role membership at all).
 
-**R7 progress (2026-12-22):** `QA_Auditor`, `QA_NoRole`, and `QA_Admin` done. **Resume at `QA_RA_Admin`**, then `QA_Untrusted`.
+**R7 done (2026-12-23):** all five identities created. Three logins and two refusals confirmed in the audit log.
 
 Settings used: end entity profile `EMPTY`, certificate profile `ENDUSER`, CA ManagementCA, token P12; enroll in RA Web → Enroll → Use Username with RSA 2048 and Download PKCS#12.
 
-Planned access rules for `QA RA Admin Role` (member `X509: CN, Common name` = `QA_RA_Admin`, CA ManagementCA):
+Access rules set 2026-12-23 for `QA RA Admin Role` (member `X509: CN, Common name` = `QA_RA_Admin`, CA ManagementCA):
 
 - Template: RA Administrators
 - Authorized CAs: none for now. Roles match on CN, so an RA admin able to issue from ManagementCA could create a cert named `QA_Admin` and gain that role.
@@ -55,7 +55,7 @@ Planned access rules for `QA RA Admin Role` (member `X509: CN, Common name` = `Q
 - Other Rules: View Audit Log
 - Phase 2: add `QA_Test_CA` and the `QA_Test_User` profile to this role
 
-If EJBCA won't save the role without a CA, stop and decide; don't select ManagementCA just to get past it.
+EJBCA 9.9.0 saved the role with no Authorized CA selected (2026-12-23).
 
 For `QA_Untrusted`, create a throwaway CA with OpenSSL — it must **not** be in `ejbcahost-CA.pem`:
 
@@ -104,6 +104,15 @@ Store all `.p12` files and passphrases outside the repo; record locations (not p
 | 2026-12-22 | R7 — `QA_NoRole` refusal in audit log | Admin Web login attempt logged at 01:42:39Z: Administrator Log-In, Failure, `CN=QA_NoRole`, "Client certificate has no access", serial starting `20D7F48BE38636F62`. Three identical-type entries in the same second; cause of the repeats not verified. |
 | 2026-12-22 | R7 — `QA_Admin` certificate | Issued by ManagementCA with the same settings as `QA_Auditor`. Serial `7053879E2DDDF7D7FB4542D5495CB608B63862CB`; valid 2026-12-23 03:00:07 to 2028-12-22 03:00:06 GMT; EKU = Client Authentication, E-mail Protection. First enrollment attempt was refused with a combined message (name, status, or enrollment code wrong); resetting the code fixed it. The audit log shows the three failed attempts (03:02:33Z–03:04:11Z) as "Wrong username or password", Failure. |
 | 2026-12-22 | R7 — `QA_Admin` role and login | Role `QA Admin Role` (CA Administrators template, ManagementCA), member matched on CN. Audit log shows Administrator Log-In, Success, `CN=QA_Admin`, 03:42:34Z, with the matching serial. The role can edit roles, so AUTH-012 was added. |
+| 2026-12-22 | Backup after first three R7 identities | `ejbca-backup-20261222-r7.sql`, ends with "Dump completed on 2026-12-23 3:52:17" (taken to be UTC). Restore not tested. |
+| 2026-12-23 | R7 — `QA_RA_Admin` certificate | Issued by ManagementCA with the same settings as `QA_Auditor`. Serial `6A402A2C8014C91922311B6ABACFD362D95DE55B`; valid 2026-12-23 23:33:53 to 2028-12-22 23:33:52 GMT; EKU = Client Authentication, E-mail Protection. |
+| 2026-12-23 | R7 — `QA_RA_Admin` role and login | Role `QA RA Admin Role` (RA Administrators template, no Authorized CAs or End Entity Profiles), member `QA_RA_Admin`. Audit log shows Administrator Log-In, Success, `CN=QA_RA_Admin`, 23:51:54Z, serial starting `6A402A2C8014C9192`. Admin Web menu shows only Home, RA Functions, Supervision Functions, and RA Web; CA Status is empty. Direct access to restricted pages not tested (Phase 4). |
+| 2026-12-23 | R7 — `QA_Untrusted` certificate | Issued with OpenSSL by `Rogue QA CA` (not imported into EJBCA or Windows), RSA 2048. Serial `0E7533E0B26204E7F134F61916767AC02D058AD2`; valid 2026-12-23 23:56:27 to 2027-12-23 23:56:27 GMT; EKU = Client Authentication. `openssl verify` against the rogue CA: OK. |
+| 2026-12-23 | R7 — `QA_Untrusted` refusal | Presented with Node. EJBCA returned HTTP 200 with "Authorization Denied". Details in the Phase 4 results log (AUTH-003). |
+| 2026-12-23 | R7 — `QA_Untrusted` refusal in audit log | Requests at 23:59:25Z and 00:01:59Z (12-24) each logged as Administrator Log-In, Failure, `CN=QA_Untrusted`, "Administrator Certificate is issued by external CA and not present in the database", reason "Client certificate has no access". Found in the Audit Log page, `AuditRecordData`, and the container log. The first check of the page showed no new entry; cause not confirmed, possibly a page that hadn't been reloaded. |
+| 2026-12-23 | Observation — two audit entries per refused request | Each `QA_Untrusted` request produced two identical-type failure entries about 10 ms apart. Cause not verified. Don't assert on an exact count of one. |
+| 2026-12-23 | Observation — serial format in audit log | OpenSSL shows `0E7533E0…`; the audit log and database store `E7533E0…`, without the leading zero. Strip leading zeros before comparing or searching. |
+| 2026-12-23 | Observation — unknown issuer in audit log | For a cert from a CA EJBCA doesn't know, the Certificate Authority column shows a number (`1994101270`) instead of a name. |
 | 2026-12-22 | Observation — certificate backdating | Audit log records issuance at 01:05:37Z, but `notBefore` is 00:55:37Z: 10 minutes earlier. Relevant to CERT-005 and audit time comparisons. |
 | 2026-12-22 | Observation — audit `remoteip` | Admin logins show `remoteip=0:0:0:0:0:0:0:1` or `127.0.0.1` (both loopback). Likely because EJBCA sees the nginx sidecar, not the browser; cause not verified. Follow up in Phase 7. |
 | | | |

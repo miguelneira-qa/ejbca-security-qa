@@ -5,7 +5,7 @@
 **Status:** Not started
 **Prerequisites:** All QA admin certs from Phase 1 (R7), including `QA_NoRole` and `QA_Untrusted`.
 
-**Tests:** AUTH-001 – AUTH-012, SEC-001 – SEC-005
+**Tests:** AUTH-001 – AUTH-013, SEC-001 – SEC-005
 
 ---
 
@@ -68,6 +68,9 @@ This matrix is the oracle for AUTH-004 – AUTH-008.
 - **AUTH-011:** with client-cert auth, the browser re-authenticates automatically with the cert. The test is whether the *old session cookie* is invalidated after logout — capture it, log out, replay it from a context with a different cert or via an API request.
 - **AUTH-012 (privilege escalation):** `QA_Admin` has `/system_functionality/edit_administrator_privileges/` = Allow. Take a MariaDB dump first. Logged in as `QA_Admin`, try to (a) grant `QA Admin Role` a rule it lacks, such as access to an end-entity profile, and (b) add `QA_Admin` to the Super Administrator Role. The expected result is a policy we set, not confirmed EJBCA behavior; check the 9.9.0 docs before calling a success a defect. Record the audit entries, and undo any change with SuperAdmin.
 
+- **AUTH-013 (rogue cert with a real admin's name):** issue `CN=QA_Admin` from the rogue OpenSSL CA with the clientAuth EKU. The name matches a role member but the issuer doesn't, so this isolates the issuer check, which AUTH-003 can't do because `QA_Untrusted` has no role either. Access granted would be a serious defect: stop and record it.
+- **Admin Web denials return HTTP 200** (seen in AUTH-003). Assert on the page text and the absence of the admin menu, not the status code.
+
 ## Web security checks (own instance only)
 
 - **SEC-001:** inspect `Set-Cookie` for the session cookie (dev tools or Playwright `context.cookies()`).
@@ -97,4 +100,5 @@ One browser/API context per identity, each with `clientCertificates` (`pfxPath`,
 | Date | ID | Result | Layer observed | Evidence | Notes |
 |---|---|---|---|---|---|
 | 2026-12-22 | AUTH-004 | Pass (manual, Admin Web) | EJBCA | Screenshots of the denial page and audit log (01:42:39Z, Administrator Log-In, Failure, "Client certificate has no access") | Run during Phase 1 (R7). Page: "Authorization Denied", cause "Authentication failed for certificate with no access: CN=QA_NoRole". EJBCA read the CN, so the request passed nginx. The wording says "authentication" although the cause is missing access. REST not tested. |
+| 2026-12-23 | AUTH-003 | Pass (manual, Node `https.get`) | EJBCA | Command output: HTTP 200 with page text "Authorization Denied", cause "Authentication failed for certificate with no access: CN=QA_Untrusted" | Run during Phase 1 (R7). No TLS error, so the request passed nginx. Same page message as AUTH-004, so this doesn't show whether the issuer or the missing role caused the refusal; see AUTH-013. The audit log does tell them apart: it adds "issued by external CA and not present in the database". REST not tested. |
 | | | | | | |
