@@ -43,7 +43,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 |---|---|---|---|---|---|
 | SuperAdmin | `SuperAdmin` | ManagementCA | Super Administrator Role | | Exists — manual use only |
 | QA Administrator | `QA_Admin` | ManagementCA | QA Admin Role (CA Administrators template) | `PKI\qa-certs\QA_Admin.p12` | Login confirmed in audit log 2026-12-22 |
-| QA RA Administrator | `QA_RA_Admin` | ManagementCA | QA RA Admin Role (RA Administrators template; Authorized CA `QA_Test_CA` and End Entity Profile `QA_Test_User` selected 2026-12-23, save to confirm) | `PKI\qa-certs\QA_RA_Admin.p12` | Login confirmed in audit log 2026-12-23 |
+| QA RA Administrator | `QA_RA_Admin` | ManagementCA | QA RA Admin Role (RA Administrators template; Authorized CA `QA_Test_CA` and End Entity Profile `QA_Test_User` added 2026-12-23) | `PKI\qa-certs\QA_RA_Admin.p12` | Login confirmed in audit log 2026-12-23 |
 | QA Auditor | `QA_Auditor` | ManagementCA | QA Auditor Role (Auditor template) | `PKI\qa-certs\QA_Auditor.p12` | Login confirmed in audit log 2026-12-22 |
 | QA No-Role | `QA_NoRole` | ManagementCA | none (negative tests) | `PKI\qa-certs\QA_NoRole.p12` | Issued; Admin Web access denied as expected 2026-12-22 |
 | QA Untrusted | `QA_Untrusted` | Rogue OpenSSL CA (`CN=Rogue QA CA`) | none (negative tests) | `PKI\qa-certs\untrusted\QA_Untrusted.p12` | Issued; Admin Web access denied as expected and logged 2026-12-23 |
