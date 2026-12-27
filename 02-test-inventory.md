@@ -24,14 +24,14 @@ Single list of every test. Update Status, Automated, and Evidence after each ses
 
 | ID | Scenario | Expected | Oracle | Status | Automated | Evidence | Tags |
 |---|---|---|---|---|---|---|---|
-| PKI-001 | Create valid test end entity | Entity created, status New | Docs | Not Run | No | | |
-| PKI-002 | Enroll with valid username, enrollment code, permitted profile | Certificate issued | Docs | Not Run | No | | @smoke |
-| PKI-003 | Enroll with invalid username | Rejected | Docs | Not Run | No | | |
-| PKI-004 | Enroll with incorrect enrollment code | Rejected | Docs | Not Run | No | | |
+| PKI-001 | Create valid test end entity | Entity created, status New | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | |
+| PKI-002 | Enroll with valid username, enrollment code, permitted profile | Certificate issued | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | @smoke |
+| PKI-003 | Enroll with invalid username | Rejected | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | |
+| PKI-004 | Enroll with incorrect enrollment code | Rejected | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | |
 | PKI-005 | Enroll requesting a profile not allowed by the end-entity profile | Rejected | Config | Not Run | No | | |
-| PKI-006 | Retrieve issued certificate | Same serial/subject as issued | Docs | Not Run | No | | @smoke |
-| PKI-007 | Revoke a valid certificate (authorized admin) | Revocation succeeds; status revoked | Docs | Not Run | No | | @smoke @destructive |
-| PKI-008 | Reuse enrollment code after successful enrollment | Rejected (end entity status Generated) | Docs | Not Run | No | | |
+| PKI-006 | Retrieve issued certificate | Same serial/subject as issued | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | @smoke |
+| PKI-007 | Revoke a valid certificate (authorized admin) | Revocation succeeds; status revoked | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | @smoke @destructive |
+| PKI-008 | Reuse enrollment code after successful enrollment | Rejected (end entity status Generated) | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | |
 | PKI-009 | Re-enroll after resetting status to New + new code | Behavior matches end-entity profile settings | Config | Not Run | No | | |
 | PKI-010 | Renew an eligible certificate | Follows configured renewal policy | Config | Not Run | No | | |
 

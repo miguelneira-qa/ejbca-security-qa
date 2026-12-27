@@ -42,7 +42,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | Identity | Cert CN | Issued by | EJBCA role | `.p12` location (outside Git) | Status |
 |---|---|---|---|---|---|
 | SuperAdmin | `SuperAdmin` | ManagementCA | Super Administrator Role | | Exists — manual use only |
-| QA Administrator | `QA_Admin` | ManagementCA | QA Admin Role (CA Administrators template) | `PKI\qa-certs\QA_Admin.p12` | Login confirmed in audit log 2026-12-22 |
+| QA Administrator | `QA_Admin` | ManagementCA | QA Admin Role (created from the CA Administrators template; shows `Custom` as of 2026-12-26). Authorized CA `ManagementCA` only, no End Entity Profiles, so it can't see `QA_Test_CA` end entities | `PKI\qa-certs\QA_Admin.p12` | Login confirmed in audit log 2026-12-22 |
 | QA RA Administrator | `QA_RA_Admin` | ManagementCA | QA RA Admin Role (RA Administrators template; Authorized CA `QA_Test_CA` and End Entity Profile `QA_Test_User` added 2026-12-23) | `PKI\qa-certs\QA_RA_Admin.p12` | Login confirmed in audit log 2026-12-23 |
 | QA Auditor | `QA_Auditor` | ManagementCA | QA Auditor Role (Auditor template) | `PKI\qa-certs\QA_Auditor.p12` | Login confirmed in audit log 2026-12-22 |
 | QA No-Role | `QA_NoRole` | ManagementCA | none (negative tests) | `PKI\qa-certs\QA_NoRole.p12` | Issued; Admin Web access denied as expected 2026-12-22 |
