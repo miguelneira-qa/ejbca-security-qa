@@ -25,6 +25,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | Admin authentication | Client certificate; SuperAdmin = `CN=SuperAdmin`, issued by ManagementCA | Confirmed |
 | Public access | Removed after confirming `CN=SuperAdmin` in audit log | Confirmed |
 | CAs | `ManagementCA`; `QA_Root` (self-signed); `QA_Test_CA` (signed by `QA_Root`). All SOFT tokens with auto-activation. CA certificates in `PKI\qa-cas`. | QA CAs created and chain verified 2026-12-23 |
+| `QA_Test_CA` directives | On: Enforce unique public keys, Enforce unique DN, Enforce Name Constraints, Use User Storage, Use Certificate Storage. Off: Enforce key renewal, Enforce unique Subject DN SerialNumber, Use Certificate Request History | Viewed 2026-12-28, not changed |
 | CRL URL (`QA_Test_CA`) | `https://localhost:8443/ejbca/publicweb/webdist/certdist?cmd=crl&issuer=CN%3DQA_Test_CA%2CO%3DQA+Lab%2CC%3DUS` | Confirmed 2026-12-23 (200, no client cert) |
 | REST Certificate Management enabled? | Yes — covers `/v1/ca` and `/v1/certificate` | Confirmed 2026-12-21 (R3) |
 | REST API base | `https://localhost:8443/ejbca/ejbca-rest-api/v1/` | Confirmed 2026-12-21 (R3) |
@@ -44,7 +45,7 @@ Living reference for the actual lab. Update it whenever something changes. Full 
 | SuperAdmin | `SuperAdmin` | ManagementCA | Super Administrator Role | | Exists — manual use only |
 | QA Administrator | `QA_Admin` | ManagementCA | QA Admin Role (created from the CA Administrators template; shows `Custom` as of 2026-12-26). Authorized CA `ManagementCA` only, no End Entity Profiles, so it can't see `QA_Test_CA` end entities | `PKI\qa-certs\QA_Admin.p12` | Login confirmed in audit log 2026-12-22 |
 | QA RA Administrator | `QA_RA_Admin` | ManagementCA | QA RA Admin Role (RA Administrators template; Authorized CA `QA_Test_CA` and End Entity Profile `QA_Test_User` added 2026-12-23) | `PKI\qa-certs\QA_RA_Admin.p12` | Login confirmed in audit log 2026-12-23 |
-| QA Auditor | `QA_Auditor` | ManagementCA | QA Auditor Role (Auditor template) | `PKI\qa-certs\QA_Auditor.p12` | Login confirmed in audit log 2026-12-22 |
+| QA Auditor | `QA_Auditor` | ManagementCA | QA Auditor Role (Auditor template). Sees only `ManagementCA`, not `QA_Test_CA` (2026-12-28) | `PKI\qa-certs\QA_Auditor.p12` | Login confirmed in audit log 2026-12-22 |
 | QA No-Role | `QA_NoRole` | ManagementCA | none (negative tests) | `PKI\qa-certs\QA_NoRole.p12` | Issued; Admin Web access denied as expected 2026-12-22 |
 | QA Untrusted | `QA_Untrusted` | Rogue OpenSSL CA (`CN=Rogue QA CA`) | none (negative tests) | `PKI\qa-certs\untrusted\QA_Untrusted.p12` | Issued; Admin Web access denied as expected and logged 2026-12-23 |
 

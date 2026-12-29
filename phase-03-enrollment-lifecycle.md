@@ -2,7 +2,7 @@
 
 **Objective:** Test the core lifecycle — end entity setup, enrollment, issuance, retrieval, revocation — manually first, then via REST. This is the first automation milestone.
 
-**Status:** In progress — manual enroll → revoke cycle done 2026-12-26. Remaining: PKI-005, PKI-009, PKI-010, and API automation.
+**Status:** In progress — manual enroll → revoke cycle done 2026-12-26. PKI-009 passed 2026-12-28. Remaining: PKI-005, PKI-010, and API automation.
 **Prerequisites:** Phase 2 done; REST enabled (R3); `QA_Admin` and `QA_RA_Admin` certs working.
 
 **Tests:** PKI-001 – PKI-010 (see `02-test-inventory.md`)
@@ -56,8 +56,19 @@ The `pkcs10enroll` body typically includes the CSR, certificate profile name, en
 
 Write down what *should* happen, from your end-entity profile settings:
 
-- Re-enrollment after status reset: ______
-- Renewal eligibility (same key? new key? time before expiry?): ______
+- Re-enrollment after status reset (**proposed; used as the expected result for PKI-009, Miguel to confirm**): An RA admin may reset an end entity to New with a new enrollment code. The old code is rejected, and the new code works once. Re-enrollment uses a new key pair. The earlier certificate stays revoked.
+- Renewal eligibility (**proposed for PKI-010, Miguel to confirm**): An RA admin may renew a valid, unrevoked certificate by resetting the end entity to New. The same key may be reused. The new certificate has a new serial and validity period, and the old one stays valid until it expires or is revoked. Users can't renew on their own.
+
+### PKI-010 — resume here
+
+Precheck done 2026-12-28: `qa-user-001` is Revoked = No, and Enforce key renewal is off on `QA_Test_CA`, so same-key renewal should be allowed. No renewal reported yet. Before starting, check that `qa-user-001` is still Generated and whether `qa-user-001-renew.csr` already exists.
+
+1. In `PKI\qa-certs\users`, run `dir qa-user-001*` to confirm the file names, then create a CSR from the **existing** key: `openssl req -new -key qa-user-001-key.pem -out qa-user-001-renew.csr -subj "/CN=qa-user-001"`
+2. Confirm the CSR and `qa-user-001.pem` have the same public key hash (`openssl req` / `openssl x509` with `-noout -pubkey | openssl sha256`).
+3. As `QA_RA_Admin`, set `qa-user-001` to New with a new code. Enroll in RA Web with the renewal CSR and save as `qa-user-001-renew.pem`.
+4. Expect: different serial, later dates, identical public key hash, both certificates Revoked = No.
+
+Self-renewal by the user needs a separate P12 end entity; not tested.
 
 ---
 
@@ -94,3 +105,7 @@ Use a unique username per run (`qa-user-${Date.now()}`). Tag PKI-007 `@destructi
 | 2026-12-26 | Observation — `QA_Admin` scope | `QA_Admin` finds no record for `qa-user-20261226`. Its role has the end entity rules, including Revoke, but Authorized CAs = `ManagementCA` only and no End Entity Profiles listed. | Admin Web screenshots | Role scope working as configured, not a defect. Role left unchanged; decide in Phase 6 whether it needs `QA_Test_CA` for CRL generation. |
 | 2026-12-26 | Observation — `QA_Admin` own role | Access rule fields for its own role are greyed out. | Admin Web screenshot | Page behavior only; AUTH-012 must test the server side. |
 | 2026-12-26 | Observation — chain check ignores revocation | `openssl verify` still returns OK for the revoked certificate. | OpenSSL output | Expected: no CRL check was requested. Relevant to REV-004 and REV-006. |
+| 2026-12-28 | PKI-009 | Pass (manual), against the proposed policy above | OpenSSL output, RA Web and View Certificates screenshots; second-use rejection reported by Miguel | `qa-user-20261226` reset to New with a new code. Old code rejected; new code accepted; new code rejected on second use. New certificate: serial `6B5B39878602AE9FDDBA5EB4CC2502DDD8911CA1`, valid 2026-12-29 03:12:19 to 2027-12-29 03:12:18 GMT, issuer `QA_Test_CA`; its public key matches the new private key. Old certificate still Revoked = Yes, 2026-12-27 00:09:39Z, Key compromise. Whether EJBCA would refuse the old, compromised key was not tested. |
+| 2026-12-28 | Observation — status is per certificate | `qa-user-20261226` now has one valid and one revoked certificate. | View Certificates screenshots | Check revocation by issuer and serial, not username, in automation. |
+| 2026-12-28 | PKI-010 | Not run; precheck only | CA settings screenshot; status reported by Miguel | See *PKI-010 — resume here*. |
+| 2026-12-28 | Observation — CA settings visibility | `QA_RA_Admin` has no CA menu; `QA_Auditor` lists only `ManagementCA`. | Reported by Miguel | Consistent with role scope. A hidden menu doesn't prove server-side denial, so AUTH-007 stays Not Run. Miguel viewed the `QA_Test_CA` settings once, manually, as SuperAdmin. |
