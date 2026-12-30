@@ -28,12 +28,12 @@ Single list of every test. Update Status, Automated, and Evidence after each ses
 | PKI-002 | Enroll with valid username, enrollment code, permitted profile | Certificate issued | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | @smoke |
 | PKI-003 | Enroll with invalid username | Rejected | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | |
 | PKI-004 | Enroll with incorrect enrollment code | Rejected | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | |
-| PKI-005 | Enroll requesting a profile not allowed by the end-entity profile | Rejected | Config | Not Run | No | | |
+| PKI-005 | Enroll requesting a profile not allowed by the end-entity profile | Rejected | Config | Pass (manual, REST script) | No | Phase 3 results log, 2026-12-29 | |
 | PKI-006 | Retrieve issued certificate | Same serial/subject as issued | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | @smoke |
 | PKI-007 | Revoke a valid certificate (authorized admin) | Revocation succeeds; status revoked | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | @smoke @destructive |
 | PKI-008 | Reuse enrollment code after successful enrollment | Rejected (end entity status Generated) | Docs | Pass (manual) | No | Phase 3 results log, 2026-12-26 | |
-| PKI-009 | Re-enroll after resetting status to New + new code | Matches the re-enrollment policy in the Phase 3 file | Policy | Pass (manual; policy wording to be confirmed) | No | Phase 3 results log, 2026-12-28 | |
-| PKI-010 | Renew an eligible certificate | Matches the renewal policy in the Phase 3 file | Policy | Not Run (precheck done 2026-12-28) | No | | |
+| PKI-009 | Re-enroll after resetting status to New + new code | Matches the re-enrollment policy in the Phase 3 file | Policy | Pass (manual) | No | Phase 3 results log, 2026-12-28 | |
+| PKI-010 | Renew an eligible certificate | Matches the renewal policy in the Phase 3 file | Policy | Pass (manual, same key) | No | Phase 3 results log, 2026-12-29 | |
 
 ## Phase 4 — Authentication and authorization
 

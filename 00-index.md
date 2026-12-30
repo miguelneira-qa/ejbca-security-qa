@@ -32,7 +32,7 @@
 |---|---|---|
 | 1 — Environment & readiness | `phase-01-environment.md` | Done 2026-12-23 (R1–R7; database restore not tested) |
 | 2 — Profiles, test CA, end entities | `phase-02-profiles.md` | Done 2026-12-23 (CFG-001 to CFG-004 passed; optional profiles deferred to Phase 5) |
-| 3 — Enrollment & lifecycle | `phase-03-enrollment-lifecycle.md` | In progress (manual cycle passed 2026-12-26; PKI-005, PKI-009, PKI-010 and API automation remain) |
+| 3 — Enrollment & lifecycle | `phase-03-enrollment-lifecycle.md` | In progress (manual cycle passed 2026-12-26, PKI-001 to PKI-010 all passed manually as of 2026-12-29; API automation remains) |
 | 4 — Authentication & authorization | `phase-04-authn-authz.md` | Not started (AUTH-003 and AUTH-004 passed manually during R7) |
 | 5 — Certificate validation & trust | `phase-05-validation-trust.md` | Not started |
 | 6 — Revocation, CRL, OCSP | `phase-06-revocation.md` | Not started |
